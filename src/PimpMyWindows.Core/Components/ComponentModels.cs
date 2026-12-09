@@ -31,7 +31,8 @@ public sealed record ManagedComponent(
     UserMode Mode,
     ServiceStartType DefaultStart = ServiceStartType.Auto,
     string? Warning = null,
-    RestartRequirement Restart = RestartRequirement.None);
+    RestartRequirement Restart = RestartRequirement.None,
+    ServiceStartType OptimizedStart = ServiceStartType.Disabled);
 
 public enum ComponentState
 {

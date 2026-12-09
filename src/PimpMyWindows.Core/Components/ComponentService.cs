@@ -77,7 +77,11 @@ public sealed partial class ComponentService
 
         SaveOriginal(component.Id, original.Value);
         var run = component.Kind == ComponentKind.Service
-            ? await _runner.RunAsync("sc.exe", ["config", component.Target, "start=", "disabled"], Timeout, cancellationToken)
+            ? await _runner.RunAsync(
+                "sc.exe",
+                ["config", component.Target, "start=", component.OptimizedStart == ServiceStartType.Manual ? "demand" : "disabled"],
+                Timeout,
+                cancellationToken)
             : await _runner.RunAsync("schtasks.exe", ["/Change", "/TN", component.Target, "/DISABLE"], Timeout, cancellationToken);
 
         if (run.ExitCode != 0)
@@ -94,7 +98,9 @@ public sealed partial class ComponentService
 
         _log.Write($"Componente '{component.Id}' desativado (original guardado: {original})");
         return new ComponentResult(true, component.Kind == ComponentKind.Service
-            ? "Desativado. Vale por completo após reiniciar o computador."
+            ? (component.OptimizedStart == ServiceStartType.Manual
+                ? "Passou para início manual. Vale por completo após reiniciar o computador."
+                : "Desativado. Vale por completo após reiniciar o computador.")
             : "Tarefa desativada.");
     }
 
@@ -172,12 +178,13 @@ public sealed partial class ComponentService
         }
 
         var start = int.Parse(match.Groups[1].Value);
+        var optimized = start >= (int)component.OptimizedStart;
         // 5 = início automático atrasado (o sc mostra "(DELAYED)"); precisa voltar assim, e não como automático comum.
         var detail = start == (int)ServiceStartType.Auto && match.Groups[2].Value.Contains("DELAYED", StringComparison.OrdinalIgnoreCase)
             ? DelayedAuto
             : start;
         return new ComponentStatus(
-            start == (int)ServiceStartType.Disabled ? ComponentState.Optimized : ComponentState.Default,
+            optimized ? ComponentState.Optimized : ComponentState.Default,
             detail.ToString());
     }
 
@@ -203,6 +210,15 @@ public sealed partial class ComponentService
     private static bool IsTargetSafe(ManagedComponent component) => component.Kind == ComponentKind.Service
         ? ComponentCatalog.IsSafeServiceName(component.Target)
         : ComponentCatalog.IsSafeTaskPath(component.Target);
+
+    /// <summary>Como cada item estava antes de o programa mexer (id → valor guardado). Serve para gerar o roteiro de restauração.</summary>
+    public IReadOnlyDictionary<string, int> SavedOriginals()
+    {
+        lock (_stateLock)
+        {
+            return new Dictionary<string, int>(LoadState());
+        }
+    }
 
     private int? ReadOriginal(string id)
     {
