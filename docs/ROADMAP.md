@@ -27,7 +27,7 @@ Ideias organizadas por etapa. Nada aqui é promessa: entra o que for seguro e ve
 - [x] Busca por ajuste, tema claro/escuro, prévia antes de aplicar e Central Desfazer
 - [x] Página Energia (planos, troca reversível e Desempenho máximo)
 - [x] Perfil Notebook (menos segundo plano e efeitos pesados para a bateria durar mais)
-- [ ] Filtro por categoria e risco
+- [x] Filtro por categoria e risco (botões na página Ajustes)
 
 ## v0.3 — Mais recursos nativos
 

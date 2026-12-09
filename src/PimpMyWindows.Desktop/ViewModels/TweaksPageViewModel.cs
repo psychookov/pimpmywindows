@@ -20,6 +20,8 @@ public sealed class TweaksPageViewModel : PageViewModel
     private readonly IActionLog _log;
     private readonly int _windowsBuild;
     private readonly List<TweakItemViewModel> _items = [];
+    private TweakCategory? _categoryFilter;
+    private RiskLevel? _riskFilter;
     private string _searchText = string.Empty;
     private int _pendingCount;
     private string _summaryText = string.Empty;
@@ -52,6 +54,8 @@ public sealed class TweaksPageViewModel : PageViewModel
         DiscardCommand = new RelayCommand(_ => DiscardPending(), _ => PendingCount > 0);
         MarkCommand = new RelayCommand(p => Mark((string)p!));
         ProfileCommand = new RelayCommand(p => MarkProfile((TweakProfile)p!));
+        CycleCategoryCommand = new RelayCommand(_ => CycleCategory());
+        CycleRiskCommand = new RelayCommand(_ => CycleRisk());
         ExportCommand = new RelayCommand(_ => Export());
         ImportCommand = new RelayCommand(_ => Import());
 
@@ -121,6 +125,15 @@ public sealed class TweaksPageViewModel : PageViewModel
 
     public ICommand ProfileCommand { get; }
 
+    public ICommand CycleCategoryCommand { get; }
+
+    public ICommand CycleRiskCommand { get; }
+
+    /// <summary>Filtro de categoria: cada clique passa para a próxima; depois da última volta a "Todas".</summary>
+    public string CategoryFilterText => "Categoria: " + (_categoryFilter is null ? "todas" : CategoryTitle(_categoryFilter.Value));
+
+    public string RiskFilterText => "Risco: " + (_riskFilter is null ? "todos" : RiskTitle(_riskFilter.Value));
+
     public ICommand ExportCommand { get; }
 
     public ICommand ImportCommand { get; }
@@ -185,6 +198,8 @@ public sealed class TweaksPageViewModel : PageViewModel
         var query = TweakItemViewModel.Normalize(SearchText.Trim());
         var visible = VisibleByMode
             .Where(i => query.Length == 0 || i.SearchIndex.Contains(query, StringComparison.Ordinal))
+            .Where(i => _categoryFilter is null || i.Definition.Category == _categoryFilter)
+            .Where(i => _riskFilter is null || i.Definition.Risk == _riskFilter)
             .ToList();
 
         Groups.Clear();
@@ -216,9 +231,9 @@ public sealed class TweaksPageViewModel : PageViewModel
                 $"por não valer para o seu Windows (build {_windowsBuild})");
         }
 
-        if (query.Length > 0 && visible.Count == 0)
+        if ((query.Length > 0 || _categoryFilter is not null || _riskFilter is not null) && visible.Count == 0)
         {
-            parts.Add("nenhum ajuste combina com a busca");
+            parts.Add("nenhum ajuste combina com a busca e os filtros");
         }
 
         FilterInfoText = string.Join(" · ", parts);
@@ -440,6 +455,31 @@ public sealed class TweaksPageViewModel : PageViewModel
             _prompt.ShowError("Importar seleção", $"Não foi possível ler o arquivo. Detalhe: {ex.Message}");
         }
     }
+
+    private void CycleCategory()
+    {
+        var all = Enum.GetValues<TweakCategory>();
+        var next = _categoryFilter is null ? 0 : Array.IndexOf(all, _categoryFilter.Value) + 1;
+        _categoryFilter = next >= all.Length ? null : all[next];
+        OnPropertyChanged(nameof(CategoryFilterText));
+        RebuildGroups();
+    }
+
+    private void CycleRisk()
+    {
+        var all = Enum.GetValues<RiskLevel>();
+        var next = _riskFilter is null ? 0 : Array.IndexOf(all, _riskFilter.Value) + 1;
+        _riskFilter = next >= all.Length ? null : all[next];
+        OnPropertyChanged(nameof(RiskFilterText));
+        RebuildGroups();
+    }
+
+    private static string RiskTitle(RiskLevel risk) => risk switch
+    {
+        RiskLevel.Safe => "seguro",
+        RiskLevel.Moderate => "moderado",
+        _ => "avançado",
+    };
 
     private static string CategoryTitle(TweakCategory category) => category switch
     {
