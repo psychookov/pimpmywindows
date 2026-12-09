@@ -19,6 +19,8 @@ Ideias organizadas por etapa. Nada aqui é promessa: entra o que for seguro e ve
 - [x] Preferências em arquivo (tema e ponto de restauração); o Modo Técnico nunca é lembrado, de propósito
 - [x] No Modo Técnico, mostrar os ajustes de outras builds em cinza, com o motivo
 - [x] Serviços e tarefas agendadas (lista fechada, um a um, reversível)
+- [x] Modo Enxuto: núcleo (inventário, validação de dependências, planejador, roteiro de restauração)
+- [ ] Modo Enxuto: página na interface e verificação pós-reinício
 - [ ] Mais ajustes no Modo Técnico (DNS sobre HTTPS)
 
 - [x] Painel de visão geral: o que já está otimizado, o que não está

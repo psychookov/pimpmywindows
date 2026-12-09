@@ -29,6 +29,16 @@ O objetivo do Pimp my Windows é deixar o Windows mais enxuto **sem criar risco*
 
 Os testes do catálogo bloqueiam automaticamente ajustes em chaves sensíveis (`TweakCatalogTests`).
 
+## Modo Enxuto (núcleo)
+
+Reduz serviços inúteis em segundo plano, com validação de dependências antes de qualquer mudança:
+
+- Lista fechada de regras em três níveis cumulativos (Leve, Equilibrado, Enxuto). Serviços de segurança, rede, áudio, Windows Update e núcleo do sistema são protegidos e nunca entram.
+- Antes de desativar, lê quem depende de cada serviço. Só desativa se todos os dependentes também forem desativados ou já estiverem desativados; senão, rebaixa para "Manual" (o Windows liga sob demanda) ou bloqueia. Drivers dependentes bloqueiam.
+- O serviço de impressão só entra se não houver impressora de verdade (as virtuais, como PDF, são ignoradas; na dúvida, mantém).
+- Serviços de terceiros: só os iniciados automaticamente, fora do Windows, e nunca antivírus, drivers de áudio/vídeo/entrada, backup, sincronização ou acesso remoto. Vão para "Manual", nunca "Desativado".
+- O estado original de cada item é guardado e um roteiro `Restaurar.cmd` (ASCII, nomes validados) devolve tudo, inclusive no Modo Seguro.
+
 ## Serviços e tarefas agendadas
 
 A lista é **fechada e escrita no código**: ninguém (nem um arquivo de configuração) consegue acrescentar itens. Cada item tem texto explicando o efeito e um nível de risco, e os testes recusam qualquer item de segurança ou de atualização. O programa usa só o `sc.exe` e o `schtasks.exe` do Windows, com argumentos separados (nunca uma linha de comando montada) e nomes validados por regra estrita. Antes de desativar, guarda **como o item estava de verdade** (por exemplo, início automático atrasado) em `%LOCALAPPDATA%\PimpMyWindows\components.json`, e “Restaurar” volta a isso, mesmo depois de reiniciar o programa. Depois de cada alteração o estado é lido de novo para conferir que ela realmente valeu. Serviços não são parados na hora: a mudança vale por completo após reiniciar.
