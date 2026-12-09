@@ -92,6 +92,10 @@
         <Button Content="Marcar seguros" Style="{StaticResource ChipButton}" Command="{Binding MarkCommand}" CommandParameter="safe" />
         <Button Content="Marcar todos" Style="{StaticResource ChipButton}" Command="{Binding MarkCommand}" CommandParameter="all" />
         <Button Content="Limpar seleção" Style="{StaticResource ChipButton}" Command="{Binding MarkCommand}" CommandParameter="clear" />
+        <Button Content="{Binding CategoryFilterText}" Style="{StaticResource ChipButton}" Command="{Binding CycleCategoryCommand}"
+                ToolTip="Clique para mostrar só uma categoria; continue clicando para trocar" />
+        <Button Content="{Binding RiskFilterText}" Style="{StaticResource ChipButton}" Command="{Binding CycleRiskCommand}"
+                ToolTip="Clique para mostrar só um nível de risco; continue clicando para trocar" />
       </WrapPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal">
         <Button Content="Exportar" Style="{StaticResource GhostButton}" Padding="12,5" Margin="0,0,8,0" Command="{Binding ExportCommand}" />
