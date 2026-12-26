@@ -17,7 +17,7 @@ public class LeanTests
         new(name, name + " (nome amigável)", mode, false, running, running ? 100 : 0, exe, memory, dependsOn);
 
     private static LeanRule Rule(string name, PlannedStart start = PlannedStart.Disabled, bool fallback = true, LeanCondition condition = LeanCondition.None) =>
-        new(name, name, "porque sim", LeanLevel.Lean, start, fallback, condition);
+        new(name, name, "porque sim", LeanLevel.Extreme, start, fallback, condition);
 
     // ---------- Inventário ----------
 
@@ -215,7 +215,7 @@ public class LeanTests
     public void Levels_AreCumulative()
     {
         Assert.True(LeanCatalog.UpTo(LeanLevel.Light).Count < LeanCatalog.UpTo(LeanLevel.Balanced).Count);
-        Assert.True(LeanCatalog.UpTo(LeanLevel.Balanced).Count < LeanCatalog.UpTo(LeanLevel.Lean).Count);
+        Assert.True(LeanCatalog.UpTo(LeanLevel.Balanced).Count < LeanCatalog.UpTo(LeanLevel.Extreme).Count);
         Assert.All(LeanCatalog.UpTo(LeanLevel.Light), r => Assert.Equal(LeanLevel.Light, r.Level));
     }
 

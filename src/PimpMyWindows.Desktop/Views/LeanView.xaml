@@ -1,0 +1,111 @@
+<UserControl x:Class="PimpMyWindows.Desktop.Views.LeanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid Margin="32,28,32,20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="Modo Extremo" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="Reduz o que roda à toa em segundo plano para liberar memória. Antes de mexer em qualquer serviço, o programa confere quem depende dele; segurança, rede, áudio e Windows Update nunca entram. Tudo é reversível."
+                   Foreground="{DynamicResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="Atualizar" Style="{StaticResource GhostButton}" VerticalAlignment="Center" Command="{Binding RefreshCommand}" />
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" Margin="0,16,-12,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,12,0">
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Diagnóstico" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{Binding DiagnosticText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Visibility="{Binding IsBasic, Converter={StaticResource BoolToVis}}">
+          <TextBlock Text="Para escolher o nível e aplicar a redução, ative o Modo Técnico (botão no topo). No Modo Básico você só vê o diagnóstico, para nada ser alterado sem querer."
+                     Foreground="{DynamicResource Muted}" TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Visibility="{Binding IsTechnical, Converter={StaticResource BoolToVis}}">
+          <TextBlock Text="Nível" Style="{StaticResource SectionTitle}" Margin="0,12,0,8" />
+          <WrapPanel>
+            <RadioButton Foreground="{DynamicResource Text}" Content="Leve" GroupName="level" Margin="0,0,16,0" IsChecked="{Binding IsLight, Mode=OneWay}"
+                         Command="{Binding SelectLevelCommand}" CommandParameter="Light" />
+            <RadioButton Foreground="{DynamicResource Text}" Content="Equilibrado" GroupName="level" Margin="0,0,16,0" IsChecked="{Binding IsBalanced, Mode=OneWay}"
+                         Command="{Binding SelectLevelCommand}" CommandParameter="Balanced" />
+            <RadioButton Foreground="{DynamicResource Text}" Content="Extremo" GroupName="level" IsChecked="{Binding IsExtreme, Mode=OneWay}"
+                         Command="{Binding SelectLevelCommand}" CommandParameter="Extreme" />
+          </WrapPanel>
+          <TextBlock Text="{Binding LevelDescription}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+          <TextBlock Text="Programas de terceiros" Style="{StaticResource SectionTitle}" Margin="0,16,0,4"
+                     Visibility="{Binding HasThirdParty, Converter={StaticResource BoolToVis}}" />
+          <TextBlock Text="Serviços de programas instalados que iniciam sozinhos. Passam para manual (ligam só quando o programa pedir). Os recomendados já vêm marcados."
+                     Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                     Visibility="{Binding HasThirdParty, Converter={StaticResource BoolToVis}}" />
+          <ItemsControl ItemsSource="{Binding ThirdParty}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Card}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Top" Margin="0,2,14,0" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Reason}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding MemoryText}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Text="O que será feito" Style="{StaticResource SectionTitle}" Margin="0,16,0,4" />
+          <TextBlock Text="{Binding PlanSummary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <ItemsControl ItemsSource="{Binding PlanRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Card}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                      <TextBlock Text="{Binding Reason}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                                 Visibility="{Binding Reason, Converter={StaticResource NotEmptyToVis}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding MemoryText}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Content="Aplicar" Style="{StaticResource PrimaryButton}" Command="{Binding ApplyCommand}" />
+            <Button Content="Mostrar o Restaurar.cmd" Style="{StaticResource GhostButton}" Margin="12,0,0,0"
+                    Command="{Binding OpenRestoreFolderCommand}" Visibility="{Binding HasRestoreScript, Converter={StaticResource BoolToVis}}" />
+          </StackPanel>
+          <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Margin="0,10,0,0"
+                     Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

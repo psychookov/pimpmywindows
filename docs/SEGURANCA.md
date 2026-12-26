@@ -29,14 +29,15 @@ O objetivo do Pimp my Windows é deixar o Windows mais enxuto **sem criar risco*
 
 Os testes do catálogo bloqueiam automaticamente ajustes em chaves sensíveis (`TweakCatalogTests`).
 
-## Modo Enxuto (núcleo)
+## Modo Extremo
 
 Reduz serviços inúteis em segundo plano, com validação de dependências antes de qualquer mudança:
 
-- Lista fechada de regras em três níveis cumulativos (Leve, Equilibrado, Enxuto). Serviços de segurança, rede, áudio, Windows Update e núcleo do sistema são protegidos e nunca entram.
+- Lista fechada de regras em três níveis cumulativos (Leve, Equilibrado, Extremo). Serviços de segurança, rede, áudio, Windows Update e núcleo do sistema são protegidos e nunca entram.
 - Antes de desativar, lê quem depende de cada serviço. Só desativa se todos os dependentes também forem desativados ou já estiverem desativados; senão, rebaixa para "Manual" (o Windows liga sob demanda) ou bloqueia. Drivers dependentes bloqueiam.
 - O serviço de impressão só entra se não houver impressora de verdade (as virtuais, como PDF, são ignoradas; na dúvida, mantém).
 - Serviços de terceiros: só os iniciados automaticamente, fora do Windows, e nunca antivírus, drivers de áudio/vídeo/entrada, backup, sincronização ou acesso remoto. Vão para "Manual", nunca "Desativado".
+- Na interface: o diagnóstico aparece em todos os modos; escolher o nível e aplicar só no Modo Técnico, com prévia do que muda e da memória estimada, ponto de restauração automático e cópia do `Restaurar.cmd` em Documentos\\PimpMyWindows.
 - O estado original de cada item é guardado e um roteiro `Restaurar.cmd` (ASCII, nomes validados) devolve tudo, inclusive no Modo Seguro.
 
 ## Serviços e tarefas agendadas

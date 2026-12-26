@@ -19,7 +19,7 @@ public sealed record LeanPlan(IReadOnlyList<LeanPlanItem> Items)
     public long EstimatedBytes => ToApply.Sum(i => i.EstimatedBytes ?? 0);
 }
 
-/// <summary>Monta o plano do Modo Enxuto: aplica regras, confere dependências e estima o ganho. Não altera nada.</summary>
+/// <summary>Monta o plano do Modo Extremo: aplica regras, confere dependências e estima o ganho. Não altera nada.</summary>
 public static class LeanPlanner
 {
     public static LeanPlan Build(
