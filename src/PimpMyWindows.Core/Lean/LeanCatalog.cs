@@ -11,8 +11,8 @@ public enum LeanLevel
     /// <summary>Tira o que a maioria das pessoas não usa. Pode afetar recursos específicos.</summary>
     Balanced,
 
-    /// <summary>Máxima redução, para PCs com pouca memória. Exige mais atenção.</summary>
-    Lean,
+    /// <summary>Redução máxima, para PCs com pouca memória. Desativa de vez o que dá, sempre depois de conferir dependências.</summary>
+    Extreme,
 }
 
 public enum LeanCondition
@@ -36,7 +36,7 @@ public sealed record LeanRule(
     RiskLevel Risk = RiskLevel.Moderate);
 
 /// <summary>
-/// Lista fechada de serviços do Windows e de programas comuns que o Modo Enxuto pode reduzir.
+/// Lista fechada de serviços do Windows e de programas comuns que o Modo Extremo pode reduzir.
 /// Cada item explica o motivo, e o validador de dependências ainda confere tudo antes de qualquer mudança.
 /// </summary>
 public static class LeanCatalog
@@ -82,18 +82,18 @@ public static class LeanCatalog
             LeanLevel.Balanced, PlannedStart.Manual,
             Warning: "Se você compartilha pastas ou impressoras pela rede, elas podem não responder até o serviço ser ligado."),
 
-        // ---------- Enxuto: Desativado, para PCs com pouca memória ----------
+        // ---------- Extremo: Desativado, para PCs com pouca memória ----------
         new("WSearch", "Indexação de pesquisa do Windows",
             "Mantém um índice dos seus arquivos para a busca ser rápida. Consome memória e disco; sem ele a busca fica mais lenta, mas continua funcionando.",
-            LeanLevel.Lean, PlannedStart.Disabled,
+            LeanLevel.Extreme, PlannedStart.Disabled,
             Warning: "A pesquisa de arquivos e do Menu Iniciar fica mais lenta, e o Outlook pode perder a busca instantânea."),
         new("Spooler", "Fila de impressão (só se não houver impressora)",
             "Gerencia impressoras. Se o computador não tem nenhuma impressora de verdade, o serviço só ocupa memória.",
-            LeanLevel.Lean, PlannedStart.Disabled, Condition: LeanCondition.NoPrinter,
+            LeanLevel.Extreme, PlannedStart.Disabled, Condition: LeanCondition.NoPrinter,
             Warning: "Se você conectar uma impressora depois, restaure este item antes."),
         new("SysMain", "SysMain (Superfetch)",
             "Pré-carrega programas na memória. Em computador com SSD o ganho é pequeno e ele ocupa memória e disco.",
-            LeanLevel.Lean, PlannedStart.Disabled,
+            LeanLevel.Extreme, PlannedStart.Disabled,
             Warning: "Em computador com HDD (disco mecânico) pode deixar a abertura dos programas mais lenta."),
         new("DiagTrack", "Telemetria (Experiências do Usuário Conectado)",
             "Coleta e envia dados de diagnóstico à Microsoft.",

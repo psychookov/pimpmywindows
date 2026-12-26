@@ -32,6 +32,9 @@
     <DataTemplate DataType="{x:Type vm:ServicesPageViewModel}">
       <views:ServicesView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LeanPageViewModel}">
+      <views:LeanView />
+    </DataTemplate>
     <DataTemplate DataType="{x:Type vm:PowerPageViewModel}">
       <views:PowerView />
     </DataTemplate>

@@ -107,6 +107,15 @@ public partial class App : Application
             new ComponentService(new WindowsProcessRunner(), Path.Combine(dataDirectory, "components.json"), IsAdministrator, _log),
             prompt,
             appState);
+        var leanPage = new LeanPageViewModel(
+            wmi,
+            new ComponentService(new WindowsProcessRunner(), Path.Combine(dataDirectory, "components.json"), IsAdministrator, _log),
+            restore,
+            prompt,
+            appState,
+            machineBackupsDirectory,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PimpMyWindows"),
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows));
         var powerPage = new PowerPageViewModel(
             new PowerPlanService(new WindowsProcessRunner(), Path.Combine(dataDirectory, "power.json"), _log),
             new BatteryService(wmi),
@@ -175,7 +184,7 @@ public partial class App : Application
                 }));
 
         shell = new ShellViewModel(
-            overview, tweaksPage, startupPage, pcPage, driversPage, disksPage, testsPage, stressPage, cleanupPage, powerPage, servicesPage, gamesPage, controllerPage, undoPage, aboutPage, undo,
+            overview, tweaksPage, startupPage, pcPage, driversPage, disksPage, testsPage, stressPage, cleanupPage, powerPage, servicesPage, leanPage, gamesPage, controllerPage, undoPage, aboutPage, undo,
             appState, prompt, _log, themeController, restore, isAdministrator, environment.Description);
         var viewModel = shell;
 
